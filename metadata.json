@@ -1,0 +1,6 @@
+{
+  "name": "MCP-Arbeitsbereich Prototyp-Studie",
+  "description": "Interaktiver Vergleich dreier eigenständiger Layoutvarianten für einen MCP-Arbeitsbereich mit persistentem Chat, Camunda- und Logs-Apps, Wireframes und Prototyp-Empfehlung.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
