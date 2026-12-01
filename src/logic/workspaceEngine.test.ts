@@ -20,137 +20,64 @@ test('detectChatIntent recognizes Camunda process instance request reliably', ()
   assert.equal(detectChatIntent('Wie ist der Status heute?'), 'general_chat');
 });
 
-test('1440x900 desktop allows side-by-side Camunda (680px) + Logs (360px) in all 3 variants', () => {
-  const metricsA = computeLayoutMetrics({
-    variant: 'A',
+test('Variante A at 1440x900 allows side-by-side split for Camunda (680px) + Logs (360px)', () => {
+  const metrics = computeLayoutMetrics({
     viewportId: '1440x900',
     sidebarCollapsed: false,
     openApps: ['camunda', 'logs'],
     activeAppId: 'camunda',
     splitAppId: 'logs',
-    primaryAppId: 'camunda',
-    secondaryAppId: 'logs',
-    secondaryOpen: true,
   });
-  assert.equal(metricsA.stageWidth, 1184);
-  assert.equal(metricsA.splitRequiredWidth, 1048);
-  assert.equal(metricsA.canSplitSideBySide, true);
-  assert.equal(metricsA.fallbackActive, false);
-
-  const metricsB = computeLayoutMetrics({
-    variant: 'B',
-    viewportId: '1440x900',
-    sidebarCollapsed: false,
-    openApps: ['camunda', 'logs'],
-    activeAppId: 'logs',
-    splitAppId: null,
-    primaryAppId: 'camunda',
-    secondaryAppId: 'logs',
-    secondaryOpen: true,
-  });
-  assert.equal(metricsB.gridColumns, 3);
-  assert.equal(metricsB.canGridPlaceBeside, true);
-  assert.equal(metricsB.gridHasVerticalOverflow, true);
-
-  const metricsC = computeLayoutMetrics({
-    variant: 'C',
-    viewportId: '1440x900',
-    sidebarCollapsed: false,
-    openApps: ['camunda', 'logs'],
-    activeAppId: 'logs',
-    splitAppId: null,
-    primaryAppId: 'camunda',
-    secondaryAppId: 'logs',
-    secondaryOpen: true,
-  });
-  assert.equal(metricsC.secondaryMode, 'docked');
-  assert.equal(metricsC.fallbackActive, false);
+  assert.equal(metrics.stageWidth, 1184);
+  assert.equal(metrics.splitRequiredWidth, 1048);
+  assert.equal(metrics.canSplitSideBySide, true);
+  assert.equal(metrics.splitDeficitPx, 0);
+  assert.equal(metrics.fallbackActive, false);
+  assert.equal(metrics.chatHeight, 212);
 });
 
-test('1024x768 triggers deterministic fallbacks across Variants A, B, and C while preserving chat height', () => {
-  const metricsA = computeLayoutMetrics({
-    variant: 'A',
+test('Variante A at 1024x768 triggers deterministic Tab-fallback while preserving readable chat height', () => {
+  const metrics = computeLayoutMetrics({
     viewportId: '1024x768',
     sidebarCollapsed: false,
     openApps: ['camunda', 'logs'],
     activeAppId: 'logs',
     splitAppId: null,
-    primaryAppId: 'camunda',
-    secondaryAppId: 'logs',
-    secondaryOpen: true,
   });
-  assert.equal(metricsA.stageWidth, 800);
-  assert.equal(metricsA.canSplitSideBySide, false);
-  assert.equal(metricsA.splitDeficitPx, 248);
-  assert.equal(metricsA.fallbackActive, true);
-  assert.equal(metricsA.chatHeight, 176);
-
-  const metricsB = computeLayoutMetrics({
-    variant: 'B',
-    viewportId: '1024x768',
-    sidebarCollapsed: false,
-    openApps: ['camunda', 'logs'],
-    activeAppId: 'logs',
-    splitAppId: null,
-    primaryAppId: 'camunda',
-    secondaryAppId: 'logs',
-    secondaryOpen: true,
-  });
-  assert.equal(metricsB.gridColumns, 1);
-  assert.equal(metricsB.canGridPlaceBeside, false);
-  assert.equal(metricsB.fallbackActive, true);
-
-  const metricsC = computeLayoutMetrics({
-    variant: 'C',
-    viewportId: '1024x768',
-    sidebarCollapsed: false,
-    openApps: ['camunda', 'logs'],
-    activeAppId: 'logs',
-    splitAppId: null,
-    primaryAppId: 'camunda',
-    secondaryAppId: 'logs',
-    secondaryOpen: true,
-  });
-  assert.equal(metricsC.secondaryMode, 'overlay-drawer');
-  assert.equal(metricsC.fallbackActive, true);
+  assert.equal(metrics.stageWidth, 800);
+  assert.equal(metrics.canSplitSideBySide, false);
+  assert.equal(metrics.splitDeficitPx, 248);
+  assert.equal(metrics.fallbackActive, true);
+  assert.equal(metrics.chatHeight, 176);
 });
 
-test('390x844 mobile viewport forces single-pane / mobile-sheet fallback with readable chat dock', () => {
-  const metricsC = computeLayoutMetrics({
-    variant: 'C',
+test('Variante A at 390x844 forces mobile Tab-fallback with fixed bottom chat dock', () => {
+  const metrics = computeLayoutMetrics({
     viewportId: '390x844',
     sidebarCollapsed: false,
     openApps: ['camunda', 'logs'],
     activeAppId: 'logs',
     splitAppId: null,
-    primaryAppId: 'camunda',
-    secondaryAppId: 'logs',
-    secondaryOpen: true,
   });
-  assert.equal(metricsC.secondaryMode, 'mobile-sheet');
-  assert.equal(metricsC.chatHeight, 164);
-  assert.equal(metricsC.fallbackActive, true);
+  assert.equal(metrics.canSplitSideBySide, false);
+  assert.equal(metrics.chatHeight, 164);
+  assert.equal(metrics.fallbackActive, true);
 });
 
-test('Session isolation, DEMO-001 context propagation, and state preservation across app switches', () => {
+test('Session isolation, DEMO-001 context propagation, placement options, and state preservation across app switches', () => {
   const [s1, s2] = createInitialSessions();
   const metrics1440 = computeLayoutMetrics({
-    variant: 'A',
     viewportId: '1440x900',
     sidebarCollapsed: false,
     openApps: ['camunda'],
     activeAppId: 'camunda',
     splitAppId: null,
-    primaryAppId: 'camunda',
-    secondaryAppId: null,
-    secondaryOpen: false,
   });
 
   // Open Camunda, set filter and select DEMO-001 in session 1
   let nextS1 = openAppInSession({
     session: s1,
     appId: 'camunda',
-    variant: 'A',
     metrics: metrics1440,
   });
   nextS1 = {
@@ -163,16 +90,15 @@ test('Session isolation, DEMO-001 context propagation, and state preservation ac
   assert.equal(nextS1.chatContext.length, 1);
   assert.equal(nextS1.chatContext[0].value, 'DEMO-001');
 
-  // Session 2 remains completely untouched (template isolation)
+  // Session 2 remains untouched (template isolation)
   assert.equal(s2.openApps.length, 0);
   assert.equal(s2.chatContext.length, 0);
   assert.equal(s2.modifiedFromTemplate, false);
 
-  // Open Logs in Variant A -> active becomes Logs, but Camunda selection & filters stay intact
+  // Open Logs as tab -> active becomes Logs, Camunda state & DEMO-001 context stay intact
   const withLogs = openAppInSession({
     session: nextS1,
     appId: 'logs',
-    variant: 'A',
     metrics: metrics1440,
     target: 'tab',
   });
@@ -182,20 +108,25 @@ test('Session isolation, DEMO-001 context propagation, and state preservation ac
   assert.equal(withLogs.camundaState.searchQuery, 'DEMO');
   assert.equal(withLogs.chatContext[0].value, 'DEMO-001');
 
+  // Open Logs in split at 1440x900
+  const withSplit = openAppInSession({
+    session: nextS1,
+    appId: 'logs',
+    metrics: metrics1440,
+    target: 'split-right',
+  });
+  assert.equal(withSplit.activeAppId, 'camunda');
+  assert.equal(withSplit.splitAppId, 'logs');
+
   // Placement options reflect disabled split at 1024x768
   const metrics1024 = computeLayoutMetrics({
-    variant: 'A',
     viewportId: '1024x768',
     sidebarCollapsed: false,
     openApps: ['camunda'],
     activeAppId: 'camunda',
     splitAppId: null,
-    primaryAppId: 'camunda',
-    secondaryAppId: null,
-    secondaryOpen: false,
   });
   const opts1024 = getPlacementOptions({
-    variant: 'A',
     appId: 'logs',
     session: nextS1,
     metrics: metrics1024,
@@ -205,7 +136,7 @@ test('Session isolation, DEMO-001 context propagation, and state preservation ac
   assert.equal(splitOpt.enabled, false);
   assert.ok(splitOpt.disabledReason?.includes('248 px'));
 
-  // Closing Logs cleanly returns active focus to Camunda
+  // Closing Logs returns active focus to Camunda
   const afterClose = closeAppInSession(withLogs, 'logs');
   assert.deepEqual(afterClose.openApps, ['camunda']);
   assert.equal(afterClose.activeAppId, 'camunda');

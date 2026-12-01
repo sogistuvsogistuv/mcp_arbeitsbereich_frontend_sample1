@@ -1,12 +1,10 @@
-export type LayoutVariantId = 'A' | 'B' | 'C';
-
 export type ViewportPresetId = '1440x900' | '1024x768' | '390x844';
 
 export type AppId = 'camunda' | 'logs' | 'inspector';
 
-export type MainSectionTab = 'prototype' | 'wireframes' | 'comparison';
+export type MainSectionTab = 'prototype' | 'wireframes';
 
-export type PlacementTarget = 'primary' | 'tab' | 'split-right' | 'grid-beside' | 'grid-below' | 'secondary-panel';
+export type PlacementTarget = 'primary' | 'tab' | 'split-right';
 
 export interface McpAppDefinition {
   id: AppId;
@@ -16,7 +14,6 @@ export interface McpAppDefinition {
   description: string;
   minWidth: number;
   minHeight: number;
-  defaultGridCols: 1 | 2 | 3;
   sizeClass: 'Große MCP-App' | 'Diagnose-App' | 'Kompakt-App';
 }
 
@@ -80,18 +77,12 @@ export interface WorkspaceSession {
   templateName: string;
   openApps: AppId[];
   activeAppId: AppId | null;
-  // Variant A: optional second pane alongside activeAppId
+  /** Optional second app displayed side-by-side alongside activeAppId (Variante A) */
   splitAppId: AppId | null;
-  // Variant B: whether Camunda shrinks from 3 cols to 2 cols to allow a neighbor in col 3
-  gridCompactSpan: boolean;
-  // Variant C: primary stage app + secondary dock/drawer app
-  primaryAppId: AppId | null;
-  secondaryAppId: AppId | null;
-  secondaryOpen: boolean;
-  // Persisted app states (equivalent to Vue 3 <KeepAlive> + Pinia session store)
+  /** Persisted app states (equivalent to Vue 3 <KeepAlive> + Pinia session store) */
   camundaState: CamundaAppState;
   logsState: LogsAppState;
-  // Active Chat context shared from MCP apps
+  /** Active Chat context shared from MCP apps */
   chatContext: ChatContextItem[];
   messages: ChatMessage[];
   modifiedFromTemplate: boolean;
@@ -120,19 +111,10 @@ export interface ComputedLayoutMetrics {
   stageHeight: number;
   appBodyHeight: number;
   chatHeight: number;
-  /** For A: whether active + split fit side-by-side */
+  /** Whether active + split fit side-by-side in Variante A */
   canSplitSideBySide: boolean;
   splitRequiredWidth: number;
   splitDeficitPx: number;
-  /** For B: whether 2-col + 1-col grid row fits Camunda + Logs side-by-side */
-  gridColumns: 1 | 3;
-  canGridPlaceBeside: boolean;
-  gridColWidth: number;
-  gridHasVerticalOverflow: boolean;
-  /** For C: whether secondary panel docks side-by-side or falls back to overlay drawer */
-  secondaryMode: 'docked' | 'overlay-drawer' | 'mobile-sheet';
-  secondaryRequiredWidth: number;
-  secondaryDeficitPx: number;
   /** Human-readable German summary of current bottleneck/fallback status */
   fallbackActive: boolean;
   fallbackHeadline: string;

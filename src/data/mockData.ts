@@ -1,6 +1,5 @@
 import type {
   CamundaProcessInstance,
-  LayoutVariantId,
   LogEntry,
   McpAppDefinition,
   ViewportPresetId,
@@ -17,7 +16,6 @@ export const MCP_APP_CATALOG: McpAppDefinition[] = [
     description: 'Prozessliste, Statusfilter, BPMN-Variablen und Detailansicht für aktive Instanzen.',
     minWidth: 680,
     minHeight: 360,
-    defaultGridCols: 3,
     sizeClass: 'Große MCP-App',
   },
   {
@@ -28,7 +26,6 @@ export const MCP_APP_CATALOG: McpAppDefinition[] = [
     description: 'Echtzeit-Protokollstrom mit Schweregrad-Filter, Suche und Kontext-Korrelation.',
     minWidth: 360,
     minHeight: 240,
-    defaultGridCols: 1,
     sizeClass: 'Diagnose-App',
   },
   {
@@ -39,7 +36,6 @@ export const MCP_APP_CATALOG: McpAppDefinition[] = [
     description: 'Strukturierte Kontext- und Payload-Ansicht für die aktuell verknüpfte MCP-Ressource.',
     minWidth: 320,
     minHeight: 220,
-    defaultGridCols: 1,
     sizeClass: 'Kompakt-App',
   },
 ];
@@ -95,39 +91,12 @@ export const VIEWPORT_SPECS: Record<ViewportPresetId, ViewportSpec> = {
   },
 };
 
-export const VARIANT_META: Record<
-  LayoutVariantId,
-  {
-    id: LayoutVariantId;
-    name: string;
-    shortName: string;
-    pattern: string;
-    tagline: string;
-    recommendedForPrototype?: boolean;
-  }
-> = {
-  A: {
-    id: 'A',
-    name: 'Variante A · Bühne mit Tab-Leiste & optionalem Split',
-    shortName: 'Variante A · Bühne & Tabs',
-    pattern: 'Große App-Bühne + Tabs + adaptiver 2er-Split',
-    tagline: 'Volle Breite als Standard, nebeneinander nur bei erfüllten Mindestmaßen (≥ 1048 px).',
-    recommendedForPrototype: true,
-  },
-  B: {
-    id: 'B',
-    name: 'Variante B · Adaptives Raster mit Überlauf-Deck',
-    shortName: 'Variante B · Raster-Überlauf',
-    pattern: '3-Spalten-Raster mit vertikalem Scroll-Deck + Sprungleiste',
-    tagline: 'Erweitert das 3×2-Raster vertikal statt zu blockieren; schrumpft bei 1024 px auf 1 Spalte.',
-  },
-  C: {
-    id: 'C',
-    name: 'Variante C · Fokus-Bühne mit Neben-Ebene',
-    shortName: 'Variante C · Fokus & Neben-Ebene',
-    pattern: 'Primär-Bühne + andockbare Neben-Ebene (Dock / Overlay-Drawer)',
-    tagline: 'Zweite App dockt rechts an (1440 px) oder überlagert als Drawer über der App (1024 px), Chat bleibt frei.',
-  },
+export const VARIANT_A_META = {
+  name: 'Variante A · Bühne mit Tab-Leiste & optionalem 2er-Split',
+  shortName: 'Variante A · Bühne & Tabs',
+  pattern: 'Große App-Bühne + Tabs + adaptiver 2er-Split oberhalb des fixierten Chats',
+  tagline: 'Volle Breite als Standard, nebeneinander nur bei erfüllten Mindestmaßen (≥ 1048 px).',
+  specFilePath: 'docs/variante-a-spezifikation.md',
 };
 
 export const CAMUNDA_INSTANCES: CamundaProcessInstance[] = [
@@ -305,10 +274,6 @@ export function createInitialSession(id: string, name: string, templateName: str
     openApps: [],
     activeAppId: null,
     splitAppId: null,
-    gridCompactSpan: false,
-    primaryAppId: null,
-    secondaryAppId: null,
-    secondaryOpen: false,
     camundaState: {
       searchQuery: '',
       statusFilter: 'Alle',

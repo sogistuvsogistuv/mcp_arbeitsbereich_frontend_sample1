@@ -4,29 +4,21 @@
  */
 
 import { useState } from 'react';
-import { ComparisonView } from './components/comparison/ComparisonView';
 import { WireframesView } from './components/wireframes/WireframesView';
 import { InteractivePrototypeView } from './components/workspace/InteractivePrototypeView';
-import type {
-  LayoutVariantId,
-  MainSectionTab,
-  ViewportPresetId,
-} from './types/workspace';
+import type { MainSectionTab, ViewportPresetId } from './types/workspace';
 
 const NAV_ITEMS: Array<{ id: MainSectionTab; label: string }> = [
   { id: 'prototype', label: 'Interaktiver Prototyp' },
   { id: 'wireframes', label: 'Wireframes & Regeln' },
-  { id: 'comparison', label: 'Vergleich & Empfehlung' },
 ];
 
 export default function App() {
   const [activeSection, setActiveSection] = useState<MainSectionTab>('prototype');
-  const [variant, setVariant] = useState<LayoutVariantId>('A');
   const [viewportId, setViewportId] = useState<ViewportPresetId>('1440x900');
   const [resetSignal, setResetSignal] = useState<number>(0);
 
-  const handleOpenInPrototype = (nextVariant: LayoutVariantId, nextViewport: ViewportPresetId) => {
-    setVariant(nextVariant);
+  const handleOpenInPrototype = (nextViewport: ViewportPresetId) => {
     setViewportId(nextViewport);
     setActiveSection('prototype');
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -46,7 +38,7 @@ export default function App() {
             }}
             className="text-sm font-bold tracking-tight text-slate-900 whitespace-nowrap shrink-0"
           >
-            MCP-Arbeitsbereich · Prototyp-Studie
+            MCP-Arbeitsbereich · Variante A
           </a>
 
           {/* Zone 2: Clean Single-Line Navigation Links */}
@@ -104,8 +96,6 @@ export default function App() {
       <main id="top" className="flex-1">
         {activeSection === 'prototype' && (
           <InteractivePrototypeView
-            variant={variant}
-            onSelectVariant={setVariant}
             viewportId={viewportId}
             onSelectViewport={setViewportId}
             resetSignal={resetSignal}
@@ -114,10 +104,6 @@ export default function App() {
 
         {activeSection === 'wireframes' && (
           <WireframesView onOpenInPrototype={handleOpenInPrototype} />
-        )}
-
-        {activeSection === 'comparison' && (
-          <ComparisonView onOpenInPrototype={handleOpenInPrototype} />
         )}
       </main>
     </div>

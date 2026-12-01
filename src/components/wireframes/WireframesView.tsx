@@ -1,21 +1,14 @@
-import { ArrowUpRight } from 'lucide-react';
-import { MCP_APP_CATALOG } from '../../data/mockData';
-import type { LayoutVariantId, ViewportPresetId } from '../../types/workspace';
+import { ArrowUpRight, FileText } from 'lucide-react';
+import { MCP_APP_CATALOG, VARIANT_A_META } from '../../data/mockData';
+import type { ViewportPresetId } from '../../types/workspace';
 
 interface WireframesViewProps {
-  onOpenInPrototype: (variant: LayoutVariantId, viewport: ViewportPresetId) => void;
+  onOpenInPrototype: (viewport: ViewportPresetId) => void;
 }
 
-type WireframeVariant = 'A' | 'B' | 'C';
 type WireframeStage = 'desktop-before' | 'desktop-after' | 'compact-after';
 
-function WireframeDiagram({
-  variant,
-  stage,
-}: {
-  variant: WireframeVariant;
-  stage: WireframeStage;
-}) {
+function VariantAWireframeDiagram({ stage }: { stage: WireframeStage }) {
   const isCompact = stage === 'compact-after';
   const viewW = isCompact ? 340 : 400;
   const viewH = 248;
@@ -28,17 +21,12 @@ function WireframeDiagram({
   const stageY = topH + 6;
   const stageH = chatY - stageY - 6;
 
-  // Color tokens matching Legend:
-  // App-Katalog: Slate (#F1F5F9 / #64748B)
-  // Aktive App: Cobalt (#EFF6FF / #1D4ED8)
-  // App-Wechsel: Amber (#FEF3C7 / #B45309)
-  // Chat: Emerald-Slate (#ECFDF5 / #047857)
   return (
     <svg
       viewBox={`0 0 ${viewW} ${viewH}`}
       className="w-full h-auto rounded-md border border-slate-200 bg-white"
       role="img"
-      aria-label={`Wireframe Variante ${variant} — ${
+      aria-label={`Wireframe Variante A — ${
         stage === 'desktop-before'
           ? 'Desktop 1440×900 vor Logs'
           : stage === 'desktop-after'
@@ -138,543 +126,147 @@ function WireframeDiagram({
         Verlauf (2–3 Zeilen lesbar) + Eingabe · Höhe {isCompact ? '176 px' : '212 px'}
       </text>
 
-      {/* STAGE AREA PER VARIANT */}
-      {/* ---------- VARIANTE A ---------- */}
-      {variant === 'A' && (
+      {/* App-Wechsel Tab Bar */}
+      <rect
+        x={stageX}
+        y={stageY}
+        width={stageW}
+        height="20"
+        rx="3"
+        fill="#FEF3C7"
+        stroke="#D97706"
+      />
+      <text x={stageX + 6} y={stageY + 13} fontSize="7.2" fontWeight="700" fill="#92400E">
+        {stage === 'desktop-before'
+          ? 'App-Wechsel (Tabs): [1 Camunda]'
+          : stage === 'desktop-after'
+            ? 'App-Wechsel: [1 Camunda] [2 Logs]   |  Split: Aktiv'
+            : 'App-Wechsel: [1 Camunda] [2 Logs*]  |  Split gesperrt'}
+      </text>
+
+      {stage === 'desktop-before' && (
         <>
-          {/* App-Wechsel Tab Bar */}
           <rect
             x={stageX}
-            y={stageY}
+            y={stageY + 24}
             width={stageW}
-            height="20"
+            height={stageH - 24}
             rx="3"
-            fill="#FEF3C7"
-            stroke="#D97706"
+            fill="#EFF6FF"
+            stroke="#1D4ED8"
+            strokeWidth="1.2"
           />
-          <text x={stageX + 6} y={stageY + 13} fontSize="7.2" fontWeight="700" fill="#92400E">
-            {stage === 'desktop-before'
-              ? 'App-Wechsel (Tabs): [1 Camunda]'
-              : stage === 'desktop-after'
-                ? 'App-Wechsel: [1 Camunda] [2 Logs]   |  Split: Aktiv'
-                : 'App-Wechsel: [1 Camunda] [2 Logs*]  |  Split gesperrt'}
+          <text x={stageX + 10} y={stageY + 40} fontSize="8.5" fontWeight="700" fill="#1E3A8A">
+            Aktive App: Camunda (100 % · 1184 px)
           </text>
-
-          {stage === 'desktop-before' && (
-            <>
-              <rect
-                x={stageX}
-                y={stageY + 24}
-                width={stageW}
-                height={stageH - 24}
-                rx="3"
-                fill="#EFF6FF"
-                stroke="#1D4ED8"
-                strokeWidth="1.2"
-              />
-              <text x={stageX + 10} y={stageY + 40} fontSize="8.5" fontWeight="700" fill="#1E3A8A">
-                Aktive App: Camunda (100 % · 1184 px)
-              </text>
-              <text x={stageX + 10} y={stageY + 54} fontSize="7.5" fill="#334155">
-                Prozessliste + Filter + Detail (DEMO-001)
-              </text>
-              {/* Dashed hint on right showing temporary drop zone */}
-              <rect
-                x={stageX + stageW - 92}
-                y={stageY + 30}
-                width="84"
-                height={stageH - 36}
-                rx="2"
-                fill="none"
-                stroke="#2563EB"
-                strokeDasharray="3 2"
-              />
-              <text x={stageX + stageW - 86} y={stageY + 76} fontSize="6.5" fill="#1D4ED8">
-                Nur beim Ziehen:
-              </text>
-              <text x={stageX + stageW - 86} y={stageY + 86} fontSize="6.5" fill="#1D4ED8">
-                Drop „Split rechts“
-              </text>
-            </>
-          )}
-
-          {stage === 'desktop-after' && (
-            <>
-              <rect
-                x={stageX}
-                y={stageY + 24}
-                width={Math.round(stageW * 0.61)}
-                height={stageH - 24}
-                rx="3"
-                fill="#EFF6FF"
-                stroke="#1D4ED8"
-                strokeWidth="1.2"
-              />
-              <text x={stageX + 8} y={stageY + 40} fontSize="8" fontWeight="700" fill="#1E3A8A">
-                Camunda (~734 px)
-              </text>
-              <text x={stageX + 8} y={stageY + 54} fontSize="7" fill="#334155">
-                ≥ 680 px · DEMO-001 aktiv
-              </text>
-
-              <rect
-                x={stageX + Math.round(stageW * 0.61) + 6}
-                y={stageY + 24}
-                width={stageW - Math.round(stageW * 0.61) - 6}
-                height={stageH - 24}
-                rx="3"
-                fill="#DBEAFE"
-                stroke="#1D4ED8"
-                strokeWidth="1.2"
-              />
-              <text
-                x={stageX + Math.round(stageW * 0.61) + 12}
-                y={stageY + 40}
-                fontSize="8"
-                fontWeight="700"
-                fill="#1E3A8A"
-              >
-                Aktive App: Logs
-              </text>
-              <text
-                x={stageX + Math.round(stageW * 0.61) + 12}
-                y={stageY + 54}
-                fontSize="7"
-                fill="#1E40AF"
-              >
-                ~442 px (≥ 360 px)
-              </text>
-              <text
-                x={stageX + Math.round(stageW * 0.61) + 12}
-                y={stageY + 68}
-                fontSize="6.5"
-                fill="#334155"
-              >
-                Optional als Tab 100 %
-              </text>
-            </>
-          )}
-
-          {stage === 'compact-after' && (
-            <>
-              <rect
-                x={stageX}
-                y={stageY + 24}
-                width={stageW}
-                height={stageH - 24}
-                rx="3"
-                fill="#DBEAFE"
-                stroke="#1D4ED8"
-                strokeWidth="1.2"
-              />
-              <text x={stageX + 10} y={stageY + 42} fontSize="8" fontWeight="700" fill="#1E3A8A">
-                Aktive App: Logs (Vollbreite 800 px)
-              </text>
-              <text x={stageX + 10} y={stageY + 56} fontSize="7" fill="#92400E" fontWeight="600">
-                Fallback: 1048 px &gt; 800 px → Split gesperrt
-              </text>
-              <text x={stageX + 10} y={stageY + 70} fontSize="7" fill="#334155">
-                Camunda bleibt via KeepAlive im Tab [1] erhalten
-              </text>
-              <text x={stageX + 10} y={stageY + 84} fontSize="7" fill="#1D4ED8">
-                Zurück: Klick Tab [1] oder Alt+1
-              </text>
-            </>
-          )}
+          <text x={stageX + 10} y={stageY + 54} fontSize="7.5" fill="#334155">
+            Prozessliste + Filter + Detail (DEMO-001)
+          </text>
+          <rect
+            x={stageX + stageW - 92}
+            y={stageY + 30}
+            width="84"
+            height={stageH - 36}
+            rx="2"
+            fill="none"
+            stroke="#2563EB"
+            strokeDasharray="3 2"
+          />
+          <text x={stageX + stageW - 86} y={stageY + 76} fontSize="6.5" fill="#1D4ED8">
+            Nur beim Ziehen:
+          </text>
+          <text x={stageX + stageW - 86} y={stageY + 86} fontSize="6.5" fill="#1D4ED8">
+            Drop „Split rechts“
+          </text>
         </>
       )}
 
-      {/* ---------- VARIANTE B ---------- */}
-      {variant === 'B' && (
+      {stage === 'desktop-after' && (
         <>
           <rect
             x={stageX}
-            y={stageY}
-            width={stageW}
-            height="20"
+            y={stageY + 24}
+            width={Math.round(stageW * 0.61)}
+            height={stageH - 24}
             rx="3"
-            fill="#FEF3C7"
-            stroke="#D97706"
+            fill="#EFF6FF"
+            stroke="#1D4ED8"
+            strokeWidth="1.2"
           />
-          <text x={stageX + 6} y={stageY + 13} fontSize="7.2" fontWeight="700" fill="#92400E">
-            {stage === 'desktop-before'
-              ? 'App-Wechsel (Sprungleiste): [1 Camunda]'
-              : stage === 'desktop-after'
-                ? 'Sprungleiste: [1 Camunda] [2 Logs] | 2+1 Spalten opt.'
-                : 'Sprungleiste: [1 Camunda] [2 Logs*] | 1-Spalten-Fallback'}
+          <text x={stageX + 8} y={stageY + 40} fontSize="8" fontWeight="700" fill="#1E3A8A">
+            Camunda (~734 px)
+          </text>
+          <text x={stageX + 8} y={stageY + 54} fontSize="7" fill="#334155">
+            ≥ 680 px · DEMO-001 aktiv
           </text>
 
-          {stage === 'desktop-before' && (
-            <>
-              <rect
-                x={stageX}
-                y={stageY + 24}
-                width={stageW}
-                height={stageH - 24}
-                rx="3"
-                fill="#EFF6FF"
-                stroke="#1D4ED8"
-                strokeWidth="1.2"
-              />
-              <text x={stageX + 10} y={stageY + 42} fontSize="8.5" fontWeight="700" fill="#1E3A8A">
-                Aktive App: Camunda (3 Spalten × 2 Reihen)
-              </text>
-              <text x={stageX + 10} y={stageY + 56} fontSize="7.5" fill="#334155">
-                Kein leeres Rasterfeld sichtbar · volle 1184 px
-              </text>
-              <text x={stageX + 10} y={stageY + 70} fontSize="7" fill="#475569">
-                Scroll-Container oberhalb des fixierten Chats
-              </text>
-            </>
-          )}
-
-          {stage === 'desktop-after' && (
-            <>
-              {/* Upper partially scrolled Camunda card */}
-              <rect
-                x={stageX}
-                y={stageY + 24}
-                width={stageW - 10}
-                height={Math.round((stageH - 28) * 0.45)}
-                rx="3"
-                fill="#EFF6FF"
-                stroke="#60A5FA"
-              />
-              <text x={stageX + 8} y={stageY + 38} fontSize="7.5" fontWeight="700" fill="#1E3A8A">
-                Reihe 1–2: Camunda (bleibt oben im Scroll-Deck)
-              </text>
-              <text x={stageX + 8} y={stageY + 50} fontSize="6.8" fill="#475569">
-                Optional „2+1 Spalten“ → Camunda (784 px) + Logs (386 px)
-              </text>
-
-              {/* Lower overflow row Logs */}
-              <rect
-                x={stageX}
-                y={stageY + 28 + Math.round((stageH - 28) * 0.45)}
-                width={stageW - 10}
-                height={Math.round((stageH - 28) * 0.55)}
-                rx="3"
-                fill="#DBEAFE"
-                stroke="#1D4ED8"
-                strokeWidth="1.2"
-              />
-              <text
-                x={stageX + 8}
-                y={stageY + 42 + Math.round((stageH - 28) * 0.45)}
-                fontSize="8"
-                fontWeight="700"
-                fill="#1E3A8A"
-              >
-                Aktive App: Logs (Reihe 3 · Überlauf)
-              </text>
-              <text
-                x={stageX + 8}
-                y={stageY + 55 + Math.round((stageH - 28) * 0.45)}
-                fontSize="7"
-                fill="#1E40AF"
-              >
-                Autom. hingescrollt · Zurück via Sprungleiste [1]
-              </text>
-
-              {/* Vertical scrollbar track indicator */}
-              <rect
-                x={stageX + stageW - 6}
-                y={stageY + 24}
-                width="5"
-                height={stageH - 24}
-                rx="2"
-                fill="#E2E8F0"
-              />
-              <rect
-                x={stageX + stageW - 6}
-                y={stageY + 58}
-                width="5"
-                height="42"
-                rx="2"
-                fill="#64748B"
-              />
-            </>
-          )}
-
-          {stage === 'compact-after' && (
-            <>
-              <rect
-                x={stageX}
-                y={stageY + 24}
-                width={stageW - 10}
-                height="26"
-                rx="3"
-                fill="#EFF6FF"
-                stroke="#93C5FD"
-              />
-              <text x={stageX + 8} y={stageY + 40} fontSize="7" fill="#1E3A8A">
-                ↑ Reihe 1: Camunda (800 px, oben im Deck)
-              </text>
-
-              <rect
-                x={stageX}
-                y={stageY + 54}
-                width={stageW - 10}
-                height={stageH - 54}
-                rx="3"
-                fill="#DBEAFE"
-                stroke="#1D4ED8"
-                strokeWidth="1.2"
-              />
-              <text x={stageX + 8} y={stageY + 70} fontSize="8" fontWeight="700" fill="#1E3A8A">
-                Aktive App: Logs (Reihe 2 · 800 px)
-              </text>
-              <text x={stageX + 8} y={stageY + 84} fontSize="7" fill="#92400E" fontWeight="600">
-                Fallback: 1-Spalten-Stapel (2 Spalten &lt; 680 px)
-              </text>
-              <text x={stageX + 8} y={stageY + 98} fontSize="7" fill="#1D4ED8">
-                Zurück: Sprungleiste [1] oder Alt+1
-              </text>
-
-              <rect
-                x={stageX + stageW - 6}
-                y={stageY + 24}
-                width="5"
-                height={stageH - 24}
-                rx="2"
-                fill="#E2E8F0"
-              />
-              <rect
-                x={stageX + stageW - 6}
-                y={stageY + 64}
-                width="5"
-                height="44"
-                rx="2"
-                fill="#64748B"
-              />
-            </>
-          )}
+          <rect
+            x={stageX + Math.round(stageW * 0.61) + 6}
+            y={stageY + 24}
+            width={stageW - Math.round(stageW * 0.61) - 6}
+            height={stageH - 24}
+            rx="3"
+            fill="#DBEAFE"
+            stroke="#1D4ED8"
+            strokeWidth="1.2"
+          />
+          <text
+            x={stageX + Math.round(stageW * 0.61) + 12}
+            y={stageY + 40}
+            fontSize="8"
+            fontWeight="700"
+            fill="#1E3A8A"
+          >
+            Aktive App: Logs
+          </text>
+          <text
+            x={stageX + Math.round(stageW * 0.61) + 12}
+            y={stageY + 54}
+            fontSize="7"
+            fill="#1E40AF"
+          >
+            ~442 px (≥ 360 px)
+          </text>
+          <text
+            x={stageX + Math.round(stageW * 0.61) + 12}
+            y={stageY + 68}
+            fontSize="6.5"
+            fill="#334155"
+          >
+            Optional als Tab 100 %
+          </text>
         </>
       )}
 
-      {/* ---------- VARIANTE C ---------- */}
-      {variant === 'C' && (
+      {stage === 'compact-after' && (
         <>
           <rect
             x={stageX}
-            y={stageY}
+            y={stageY + 24}
             width={stageW}
-            height="20"
+            height={stageH - 24}
             rx="3"
-            fill="#FEF3C7"
-            stroke="#D97706"
+            fill="#DBEAFE"
+            stroke="#1D4ED8"
+            strokeWidth="1.2"
           />
-          <text x={stageX + 6} y={stageY + 13} fontSize="7.2" fontWeight="700" fill="#92400E">
-            {stage === 'desktop-before'
-              ? 'App-Wechsel (Ebenen): Primär [Camunda]'
-              : stage === 'desktop-after'
-                ? 'Ebenen: Primär [Camunda] + Neben [Logs angedockt]'
-                : 'Ebenen: Primär [Camunda] + Neben [Logs Overlay]'}
+          <text x={stageX + 10} y={stageY + 42} fontSize="8" fontWeight="700" fill="#1E3A8A">
+            Aktive App: Logs (Vollbreite 800 px)
           </text>
-
-          {stage === 'desktop-before' && (
-            <>
-              <rect
-                x={stageX}
-                y={stageY + 24}
-                width={stageW}
-                height={stageH - 24}
-                rx="3"
-                fill="#EFF6FF"
-                stroke="#1D4ED8"
-                strokeWidth="1.2"
-              />
-              <text x={stageX + 10} y={stageY + 42} fontSize="8.5" fontWeight="700" fill="#1E3A8A">
-                Primär-Bühne: Camunda (100 % · 1184 px)
-              </text>
-              <text x={stageX + 10} y={stageY + 56} fontSize="7.5" fill="#334155">
-                Keine leere rechte Spalte im Normalbetrieb
-              </text>
-              <rect
-                x={stageX + stageW - 96}
-                y={stageY + 30}
-                width="88"
-                height={stageH - 36}
-                rx="2"
-                fill="none"
-                stroke="#2563EB"
-                strokeDasharray="3 2"
-              />
-              <text x={stageX + stageW - 90} y={stageY + 76} fontSize="6.5" fill="#1D4ED8">
-                Bei 2. App:
-              </text>
-              <text x={stageX + stageW - 90} y={stageY + 86} fontSize="6.5" fill="#1D4ED8">
-                Neben-Ebene rechts
-              </text>
-            </>
-          )}
-
-          {stage === 'desktop-after' && (
-            <>
-              <rect
-                x={stageX}
-                y={stageY + 24}
-                width={Math.round(stageW * 0.65)}
-                height={stageH - 24}
-                rx="3"
-                fill="#EFF6FF"
-                stroke="#1D4ED8"
-                strokeWidth="1.2"
-              />
-              <text x={stageX + 8} y={stageY + 40} fontSize="8" fontWeight="700" fill="#1E3A8A">
-                Primär: Camunda (~796 px)
-              </text>
-              <text x={stageX + 8} y={stageY + 54} fontSize="7" fill="#334155">
-                Voll interaktiv · DEMO-001
-              </text>
-
-              <rect
-                x={stageX + Math.round(stageW * 0.65) + 5}
-                y={stageY + 24}
-                width={stageW - Math.round(stageW * 0.65) - 5}
-                height={stageH - 24}
-                rx="3"
-                fill="#DBEAFE"
-                stroke="#1D4ED8"
-                strokeWidth="1.4"
-              />
-              <text
-                x={stageX + Math.round(stageW * 0.65) + 11}
-                y={stageY + 40}
-                fontSize="8"
-                fontWeight="700"
-                fill="#1E3A8A"
-              >
-                Neben: Logs
-              </text>
-              <text
-                x={stageX + Math.round(stageW * 0.65) + 11}
-                y={stageY + 54}
-                fontSize="7"
-                fill="#1E40AF"
-              >
-                Angedockt (380 px)
-              </text>
-              <text
-                x={stageX + Math.round(stageW * 0.65) + 11}
-                y={stageY + 68}
-                fontSize="6.5"
-                fill="#334155"
-              >
-                Alt+X tauscht Ebenen
-              </text>
-            </>
-          )}
-
-          {stage === 'compact-after' && (
-            <>
-              {/* Underlying Primary Camunda (dimmed left edge visible) */}
-              <rect
-                x={stageX}
-                y={stageY + 24}
-                width={stageW}
-                height={stageH - 24}
-                rx="3"
-                fill="#E2E8F0"
-                stroke="#94A3B8"
-              />
-              <text x={stageX + 7} y={stageY + 44} fontSize="7" fontWeight="600" fill="#475569">
-                Camunda
-              </text>
-              <text x={stageX + 7} y={stageY + 56} fontSize="6.5" fill="#475569">
-                (800 px,
-              </text>
-              <text x={stageX + 7} y={stageY + 66} fontSize="6.5" fill="#475569">
-                Scrim-Klick
-              </text>
-              <text x={stageX + 7} y={stageY + 76} fontSize="6.5" fill="#475569">
-                → zurück)
-              </text>
-
-              {/* Overlay Drawer covering right side of stage ONLY, never Chat */}
-              <rect
-                x={stageX + 68}
-                y={stageY + 24}
-                width={stageW - 68}
-                height={stageH - 24}
-                rx="3"
-                fill="#DBEAFE"
-                stroke="#1D4ED8"
-                strokeWidth="1.5"
-              />
-              <text x={stageX + 76} y={stageY + 42} fontSize="8" fontWeight="700" fill="#1E3A8A">
-                Aktive App: Logs (Overlay-Drawer)
-              </text>
-              <text x={stageX + 76} y={stageY + 56} fontSize="7" fill="#92400E" fontWeight="600">
-                Fallback: 380 px über App, Chat frei!
-              </text>
-              <text x={stageX + 76} y={stageY + 70} fontSize="7" fill="#1D4ED8">
-                Zurück: Esc, Scrim-Klick oder Primär
-              </text>
-            </>
-          )}
+          <text x={stageX + 10} y={stageY + 56} fontSize="7" fill="#92400E" fontWeight="600">
+            Fallback: 1048 px &gt; 800 px → Split gesperrt
+          </text>
+          <text x={stageX + 10} y={stageY + 70} fontSize="7" fill="#334155">
+            Camunda bleibt via KeepAlive im Tab [1] erhalten
+          </text>
+          <text x={stageX + 10} y={stageY + 84} fontSize="7" fill="#1D4ED8">
+            Zurück: Klick Tab [1] oder Alt+1
+          </text>
         </>
       )}
     </svg>
   );
 }
-
-const VARIANT_SPECS: Array<{
-  id: WireframeVariant;
-  title: string;
-  subtitle: string;
-  placementRule: string;
-  openAndReturn: string;
-  fallbackRule: string;
-  narrowBehavior: string;
-  keyboardControl: string;
-}> = [
-  {
-    id: 'A',
-    title: 'Variante A · Bühne mit Tab-Leiste & optionalem Split',
-    subtitle: 'Große App-Bühne oberhalb des Chats; zweite App als Tab oder (ab 1048 px Bühne) im 2er-Split',
-    placementRule:
-      'Die erste App nutzt 100 % der Bühne. Öffnet die Person „Logs“ per Klick, erscheint sie als aktiver Tab (100 % Breite). Per Drag-and-drop an den rechten Rand, „Ziel… → Rechts teilen“ oder Alt+S wird der 2er-Split (ca. 62 % / 38 %) aktiviert, sofern Bühnenbreite ≥ minWidth(App1) + minWidth(App2) + 8 px Splitter.',
-    openAndReturn:
-      'Öffnen von „Logs“: Klick auf „App hinzufügen“ im Katalog (oder Drag → „Rechts teilen“). Rückkehr zu Camunda: 1 Klick auf Tab „1 Camunda“, Tastenkürzel Alt+1 oder Klick auf den Kontext-Link „DEMO-001“ im Chat.',
-    fallbackRule:
-      'Bei 1024 × 768 (Bühne 800 px < 1048 px) wird die Split-Option mit exakter Fehlbreite (−248 px) deaktiviert. „Logs“ öffnet sich verlustfrei als Vollbreiten-Tab; Camunda behält per <KeepAlive> Filter, Scrollposition und Auswahl DEMO-001.',
-    narrowBehavior:
-      'Bei 1024 × 768 reiner Tab-Wechsel ohne gequetschte Spalten. Bei 390 × 844 rutscht der App-Katalog in einen Drawer, die Tab-Leiste bleibt kompakt oben, Camunda schaltet intern zwischen Liste und Detail, und der Chat bleibt unten (164 px, aufklappbar auf 360 px).',
-    keyboardControl:
-      'Alt+A fokussiert App-Katalog → Tab zu „Logs“ → Enter öffnet als Tab (oder „Ziel…“ für Platzierungsdialog). Alt+1 / Alt+2 wechselt Tabs, Alt+S schaltet Split um, Alt+C springt direkt in die Chat-Eingabe.',
-  },
-  {
-    id: 'B',
-    title: 'Variante B · Adaptives Raster mit vertikalem Überlauf-Deck',
-    subtitle: '3-Spalten-Raster oberhalb des fixierten Chats, das bei Engpass vertikal in neue Zeilen überläuft',
-    placementRule:
-      'Camunda startet im 3-Spalten-Raster über die volle Breite (3×2). Beim Öffnen von „Logs“ wird im Engpass nicht blockiert, sondern automatisch Reihe 3 im scrollbaren App-Deck angelegt und angesteuert. Bei 1440 × 900 erlaubt „2+1 Spalten“ das parallele Einrasten (Camunda 2 Spalten = 784 px ≥ 680 px, Logs 1 Spalte = 386 px ≥ 360 px).',
-    openAndReturn:
-      'Öffnen von „Logs“: „App hinzufügen“ erzeugt neue Zeile unterhalb und scrollt dorthin. Rückkehr zu Camunda: 1 Klick in der Raster-Sprungleiste oben („1 Camunda“), Alt+1 oder Hochscrollen im App-Deck.',
-    fallbackRule:
-      'Bei 1024 × 768 beträgt eine 2-Spalten-Breite nur 524 px (< 680 px Camunda-Mindestbreite). Das Raster schaltet automatisch auf ein 1-Spalten-Überlauf-Deck um — beide Apps behalten 800 px volle Breite und volle Bedienbarkeit.',
-    narrowBehavior:
-      'Bei 1024 × 768 und 390 × 844 einspaltiger Stapel im isoliert scrollenden Deck oberhalb des fixierten Chats. Die Sprungleiste oben ersetzt langes Scrollen zwischen geöffneten Apps.',
-    keyboardControl:
-      'Alt+A → „Logs“ → „Ziel…“ bietet „Neue Zeile anhängen“ oder (falls erlaubt) „In Spalte 3 einrasten“. Alt+1 / Alt+2 springt direkt zur jeweiligen Raster-Kachel und setzt den Fokus.',
-  },
-  {
-    id: 'C',
-    title: 'Variante C · Fokus-Bühne mit andockbarer Neben-Ebene',
-    subtitle: 'Primär-Bühne für große MCP-App + rechte Sekundär-Ebene (Dock bei 1440 px, Overlay-Drawer bei 1024 px)',
-    placementRule:
-      'Die erste große App (Camunda) belegt 100 % der Primär-Bühne. Jede zusätzliche App („Logs“) öffnet sich automatisch in der rechten Neben-Ebene (380 px). Reicht die Bühne (≥ 1048 px), dockt die Neben-Ebene direkt neben Camunda an — sofortige parallele Sicht ohne Extra-Klick.',
-    openAndReturn:
-      'Öffnen von „Logs“: „App hinzufügen“ öffnet sofort die Neben-Ebene rechts. Rückkehr zu Camunda: Im Dock-Modus bleibt Camunda direkt anklickbar; im Overlay-Modus (1024 px) führen Esc, Klick auf den abgedunkelten linken Rand oder „Primär: Camunda“ (Alt+1) sofort zurück.',
-    fallbackRule:
-      'Unterschreitet die Bühne 1048 px (1024 × 768 → 800 px), wechselt die Neben-Ebene automatisch in den Overlay-Drawer-Modus (380 px rechts über der Primär-App). Kritische Regel: Der Overlay-Container liegt strikt innerhalb der App-Bühne und überdeckt den Chat unten niemals.',
-    narrowBehavior:
-      'Bei 1024 × 768 bleibt Camunda ungestaucht (800 px) unter dem rechten 380-px-Drawer. Bei 390 × 844 öffnet sich die Neben-Ebene als vollbreites Sheet oberhalb des Chats; „Ebenen tauschen“ (Alt+X) macht Logs bei Bedarf zur Primär-App.',
-    keyboardControl:
-      'Alt+A → „Logs“ → Enter öffnet Neben-Ebene. Alt+X tauscht Primär- und Sekundär-App, Esc schließt den Overlay-Drawer und gibt den Fokus an Camunda zurück, Alt+C fokussiert den Chat.',
-  },
-];
 
 export function WireframesView({ onOpenInPrototype }: WireframesViewProps) {
   return (
@@ -683,10 +275,11 @@ export function WireframesView({ onOpenInPrototype }: WireframesViewProps) {
       <div className="flex flex-wrap items-end justify-between gap-4 border-b border-slate-200 pb-5">
         <div className="max-w-3xl">
           <h2 className="text-xl font-bold tracking-tight text-slate-900">
-            Benannte Wireframes &amp; Layoutregeln (ANZAHL = 3)
+            Wireframes, Regeln &amp; Umsetzungs-Blaupause (Variante A)
           </h2>
           <p className="mt-1.5 text-sm leading-relaxed text-slate-600">
-            Jede Variante nutzt identische Inhalte (Camunda Prozessinstanzen mit <span className="font-mono text-slate-800">DEMO-001</span>, Logs, persistenter Bottom-Chat) und löst denselben Platzengpass über eine eigenständige Raummechanik.
+            Vollständige Architektur- und Interaktionsspezifikation für <strong>Variante A („Bühne mit Tab-Leiste &amp; optionalem 2er-Split“)</strong>. Dieselbe Spezifikation ist im Git-Repository als Markdown-Dokument unter{' '}
+            <span className="font-mono text-slate-900">{VARIANT_A_META.specFilePath}</span> hinterlegt.
           </p>
         </div>
 
@@ -711,6 +304,180 @@ export function WireframesView({ onOpenInPrototype }: WireframesViewProps) {
         </div>
       </div>
 
+      {/* Wireframe Triplet + Rules for Variante A */}
+      <section
+        className="rounded-lg border border-slate-200 bg-white overflow-hidden"
+        data-testid="wireframe-section-A"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 bg-slate-50 px-5 py-3.5">
+          <div>
+            <h3 className="text-base font-bold text-slate-900">{VARIANT_A_META.name}</h3>
+            <p className="text-xs text-slate-600">{VARIANT_A_META.pattern}</p>
+          </div>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => onOpenInPrototype('1440x900')}
+              className="inline-flex items-center gap-1 rounded-md border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-800 hover:border-blue-600 hover:text-blue-700 whitespace-nowrap"
+            >
+              <span>Live bei 1440×900</span>
+              <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              onClick={() => onOpenInPrototype('1024x768')}
+              className="inline-flex items-center gap-1 rounded-md bg-slate-900 px-3 py-1.5 text-xs font-medium text-white hover:bg-slate-800 whitespace-nowrap"
+            >
+              <span>Engpass 1024×768 testen</span>
+              <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
+          </div>
+        </div>
+
+        {/* 3 Named Wireframes */}
+        <div className="grid gap-4 border-b border-slate-200 bg-[#FAFBFD] p-5 md:grid-cols-3">
+          <figure className="space-y-2">
+            <figcaption className="flex items-center justify-between text-xs font-semibold text-slate-800">
+              <span>A1 · Desktop vor „Logs“</span>
+              <span className="font-mono text-[11px] font-normal text-slate-500">1440 × 900</span>
+            </figcaption>
+            <VariantAWireframeDiagram stage="desktop-before" />
+          </figure>
+
+          <figure className="space-y-2">
+            <figcaption className="flex items-center justify-between text-xs font-semibold text-slate-800">
+              <span>A2 · Desktop nach „Logs“</span>
+              <span className="font-mono text-[11px] font-normal text-slate-500">1440 × 900</span>
+            </figcaption>
+            <VariantAWireframeDiagram stage="desktop-after" />
+          </figure>
+
+          <figure className="space-y-2">
+            <figcaption className="flex items-center justify-between text-xs font-semibold text-slate-800">
+              <span>A3 · Kleineres Fenster nach „Logs“</span>
+              <span className="font-mono text-[11px] font-normal text-slate-500">1024 × 768</span>
+            </figcaption>
+            <VariantAWireframeDiagram stage="compact-after" />
+          </figure>
+        </div>
+
+        {/* Structured Rule Breakdown */}
+        <div className="grid gap-5 p-5 md:grid-cols-2 lg:grid-cols-5 text-xs">
+          <div>
+            <h4 className="font-semibold text-slate-900">Platzierungsregel</h4>
+            <p className="mt-1 leading-relaxed text-slate-600">
+              Die erste App nutzt 100 % der Bühne. Öffnet die Person „Logs“ per Klick, erscheint sie als aktiver Tab (100 % Breite). Per Drag-and-drop an den rechten Rand, „Ziel… → Rechts teilen“ oder <span className="font-mono">Alt+S</span> wird der 2er-Split (ca. 62 % / 38 %) aktiviert, sofern Bühnenbreite ≥ minWidth(App1) + minWidth(App2) + 8 px Splitter.
+            </p>
+          </div>
+          <div>
+            <h4 className="font-semibold text-slate-900">Öffnen &amp; Rückkehr</h4>
+            <p className="mt-1 leading-relaxed text-slate-600">
+              Öffnen von „Logs“: Klick auf „App hinzufügen“ im Katalog (oder Drag → „Rechts teilen“). Rückkehr zu Camunda: 1 Klick auf Tab „1 Camunda“, Tastenkürzel <span className="font-mono">Alt+1</span> oder Klick auf den Kontext-Link „DEMO-001“ im Chat.
+            </p>
+          </div>
+          <div>
+            <h4 className="font-semibold text-slate-900">Fallback (Mindestmaß)</h4>
+            <p className="mt-1 leading-relaxed text-slate-600">
+              Bei 1024 × 768 (Bühne 800 px &lt; 1048 px) wird die Split-Option mit exakter Fehlbreite (−248 px) deaktiviert. „Logs“ öffnet sich verlustfrei als Vollbreiten-Tab; Camunda behält per <span className="font-mono">&lt;KeepAlive&gt;</span> Filter, Scrollposition und Auswahl <span className="font-mono">DEMO-001</span>.
+            </p>
+          </div>
+          <div>
+            <h4 className="font-semibold text-slate-900">Schmale Fenster &amp; Mobil</h4>
+            <p className="mt-1 leading-relaxed text-slate-600">
+              Bei 1024 × 768 reiner Tab-Wechsel ohne gequetschte Spalten. Bei 390 × 844 rutscht der App-Katalog in einen Drawer, die Tab-Leiste bleibt kompakt oben, Camunda schaltet intern zwischen Liste und Detail, und der Chat bleibt unten (164 px, aufklappbar auf 360 px).
+            </p>
+          </div>
+          <div>
+            <h4 className="font-semibold text-slate-900">Tastaturbedienung</h4>
+            <p className="mt-1 leading-relaxed text-slate-600">
+              <span className="font-mono">Alt+A</span> fokussiert App-Katalog → Tab zu „Logs“ → Enter öffnet als Tab (oder „Ziel…“ für Platzierungsdialog). <span className="font-mono">Alt+1 / Alt+2</span> wechselt Tabs, <span className="font-mono">Alt+S</span> schaltet Split um, <span className="font-mono">Alt+C</span> springt in den Chat.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      {/* Variantenbeschreibung + Vue 3 / TypeScript / Vite Umsetzungs-Blaupause */}
+      <section className="grid gap-6 lg:grid-cols-3" data-testid="blueprint-section">
+        <div className="lg:col-span-2 rounded-lg border border-blue-200 bg-white p-6 space-y-4">
+          <div className="flex flex-wrap items-start justify-between gap-4">
+            <div>
+              <div className="text-xs font-semibold text-blue-800">Variantenbeschreibung</div>
+              <h3 className="mt-0.5 text-lg font-bold text-slate-900">
+                Warum Variante A den Platzengpass verlässlich löst
+              </h3>
+            </div>
+            <div className="inline-flex items-center gap-1.5 text-xs text-slate-600 font-mono">
+              <FileText className="h-3.5 w-3.5 text-slate-500" aria-hidden="true" />
+              <span>{VARIANT_A_META.specFilePath}</span>
+            </div>
+          </div>
+
+          <p className="text-sm leading-relaxed text-slate-700">
+            Für den ersten Prototyp mit Vue 3, TypeScript und Vite ersetzt <strong>Variante A</strong> das starre 3×2-Raster durch eine <strong>volle App-Bühne über einem fixierten Bottom-Chat</strong> und trennt saubere Basisbedienung (Tabs) von optionaler Parallelansicht (2er-Split):
+          </p>
+
+          <div className="grid gap-4 sm:grid-cols-2 text-xs leading-relaxed text-slate-700">
+            <div className="rounded-md border border-slate-200 bg-slate-50/60 p-3.5">
+              <h4 className="font-semibold text-slate-900">1. Kein toter Engpass bei 1024 × 768</h4>
+              <p className="mt-1">
+                Sobald die Bühnenbreite unter <span className="font-mono">1048 px</span> fällt (Camunda 680 + Logs 360 + Splitter 8), degradiert Variante A ohne Layout-Sprung oder Doppel-Scrollen auf 1-Klick-Tab-Wechsel. Camunda behält volle <span className="font-mono">800 px</span> und bleibt vollständig bedienbar.
+              </p>
+            </div>
+            <div className="rounded-md border border-slate-200 bg-slate-50/60 p-3.5">
+              <h4 className="font-semibold text-slate-900">2. Parallele Sicht bei 1440 × 900 auf Wunsch</h4>
+              <p className="mt-1">
+                Auf großen Monitoren (<span className="font-mono">1184 px</span> Bühne) stehen Camunda und Logs per <span className="font-mono">Alt+S</span> oder temporärer Drop-Zone „Rechts teilen“ sofort nebeneinander, während der Chat unten stabil bei <span className="font-mono">212 px</span> bleibt.
+              </p>
+            </div>
+            <div className="rounded-md border border-slate-200 bg-slate-50/60 p-3.5">
+              <h4 className="font-semibold text-slate-900">3. Skaliert sauber für 3+ MCP-Apps</h4>
+              <p className="mt-1">
+                Die Tab-Leiste trägt problemlos weitere Diagnose-Apps wie den JSON-Inspektor, ohne vertikale Scroll-Stapel oder verschachtelte Neben-Ebenen-Navigation aufzubauen.
+              </p>
+            </div>
+            <div className="rounded-md border border-slate-200 bg-slate-50/60 p-3.5">
+              <h4 className="font-semibold text-slate-900">4. Geringstes Umsetzungsrisiko</h4>
+              <p className="mt-1">
+                Keine 2D-Raster-Packing-Engine und keine verschachtelten Overlay-Fokusfallen: Ein typisierter Pinia-Session-Store plus Vue <span className="font-mono">&lt;KeepAlive&gt;</span> reicht für einen robusten ersten Prototyp aus.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        {/* Vue 3 / TypeScript / Vite Implementation Blueprint */}
+        <aside className="rounded-lg border border-slate-200 bg-white p-6 space-y-4">
+          <h3 className="text-sm font-bold text-slate-900">
+            Umsetzungs-Blaupause (Vue 3 · TypeScript · Vite)
+          </h3>
+          <div className="space-y-3 text-xs leading-relaxed text-slate-600">
+            <div>
+              <div className="font-semibold text-slate-900">1. Session- &amp; Vorlagen-Trennung (Pinia)</div>
+              <p className="mt-0.5">
+                <span className="font-mono text-slate-800">useWorkspaceTemplateStore</span> hält benannte Vorlagen unverändert. Beim Start einer Session klont <span className="font-mono text-slate-800">useSessionStore</span> den Layout-Zustand (<span className="font-mono">openApps, activeAppId, splitAppId, chatContext</span>) in die aktive Session.
+              </p>
+            </div>
+            <div>
+              <div className="font-semibold text-slate-900">2. Zustandserhalt mit &lt;KeepAlive&gt;</div>
+              <p className="mt-0.5">
+                Jede MCP-App wird über <span className="font-mono text-slate-800">&lt;KeepAlive :include="openAppIds"&gt;</span> und session-gebundene Filter-/Auswahl-Refs gerendert. Wechsel zwischen Camunda und Logs zerstört weder Tabelle noch Auswahl <span className="font-mono">DEMO-001</span>.
+              </p>
+            </div>
+            <div>
+              <div className="font-semibold text-slate-900">3. Reaktive Mindestmaße (ResizeObserver)</div>
+              <p className="mt-0.5">
+                Ein Composable <span className="font-mono text-slate-800">useStageMetrics(stageRef)</span> misst die reale Bühnenbreite und berechnet <span className="font-mono">canSplitSideBySide</span> live gegen die typisierten <span className="font-mono">minWidth/minHeight</span>-Definitionen jeder App.
+              </p>
+            </div>
+            <div>
+              <div className="font-semibold text-slate-900">4. Optionaler späterer Ausbaupfad</div>
+              <p className="mt-0.5">
+                Falls Nutzertests später zeigen, dass Diagnose-Apps wie „Logs“ fast immer nur kurz nebenbei geprüft werden, lässt sich der rechte Split-Slot schrittweise um einen einklappbaren Drawer erweitern, ohne das Tab-Grundmodell umzubauen.
+              </p>
+            </div>
+          </div>
+        </aside>
+      </section>
+
       {/* Shared Baselines: Minimum Dimensions, Scroll & Chat Height, Placeholders vs. Hints */}
       <section className="grid gap-5 lg:grid-cols-3">
         <div className="rounded-lg border border-slate-200 bg-white p-5">
@@ -718,7 +485,7 @@ export function WireframesView({ onOpenInPrototype }: WireframesViewProps) {
             1. Testbare Mindestmaße &amp; Zustandserhalt
           </h3>
           <p className="mt-1.5 text-xs leading-relaxed text-slate-600">
-            Alle drei Varianten prüfen dieselben verbindlichen App-Mindestgrößen per <span className="font-mono">ResizeObserver</span>:
+            Verbindliche App-Mindestgrößen, live geprüft per <span className="font-mono">ResizeObserver</span>:
           </p>
           <div className="mt-3 divide-y divide-slate-100 border-t border-slate-100 text-xs">
             {MCP_APP_CATALOG.map((app) => (
@@ -734,7 +501,7 @@ export function WireframesView({ onOpenInPrototype }: WireframesViewProps) {
             ))}
           </div>
           <p className="mt-3 text-[11px] leading-relaxed text-slate-600">
-            <strong>Zustandserhalt:</strong> Geöffnete Apps bleiben im Pinia-Session-Store und Vue-3-<span className="font-mono">&lt;KeepAlive&gt;</span> gemountet. Filter, Scrollposition und Auswahl (<span className="font-mono">DEMO-001</span>) gehen beim App-Wechsel nicht verloren.
+            <strong>Split-Grenze (Camunda + Logs):</strong> <span className="font-mono">680 + 360 + 8 = 1048 px</span> Bühnenbreite.
           </p>
         </div>
 
@@ -744,13 +511,13 @@ export function WireframesView({ onOpenInPrototype }: WireframesViewProps) {
           </h3>
           <ul className="mt-2 space-y-2 text-xs leading-relaxed text-slate-600 list-disc pl-4">
             <li>
-              <strong>Kein Body-Scroll:</strong> Die Shell nutzt <span className="font-mono">h-dvh overflow-hidden</span>. Dadurch wandert der Chat beim Scrollen in langen Prozesslisten oder Log-Streams niemals aus dem Sichtfeld.
+              <strong>Kein Body-Scroll:</strong> Die Shell nutzt <span className="font-mono">h-dvh overflow-hidden</span>. Der Chat wandert beim Scrollen in langen Prozesslisten oder Log-Streams niemals aus dem Sichtfeld.
             </li>
             <li>
-              <strong>Isolierte Scroll-Container:</strong> (1) App-Katalog links, (2) Inhalt innerhalb jeder MCP-App (bzw. das Überlauf-Deck in Variante B), (3) Nachrichtenverlauf im Chat.
+              <strong>Isolierte Scroll-Container:</strong> (1) App-Katalog links, (2) Inhalt innerhalb jeder MCP-App, (3) Nachrichtenverlauf im Chat.
             </li>
             <li>
-              <strong>Chat-Höhenberechnung:</strong> Standard <span className="font-mono">clamp(176px, 24vh, 240px)</span> — bei <span className="font-mono">1440×900</span> = <span className="font-mono">212 px</span> (stufenlos ziehbar <span className="font-mono">176–320 px</span>), bei <span className="font-mono">1024×768</span> = <span className="font-mono">176 px</span> (garantiert Kontextzeile + 2–3 Verlaufsmeldungen + Eingabe), bei <span className="font-mono">390×844</span> = <span className="font-mono">164 px</span> (aufklappbar auf <span className="font-mono">360 px</span>).
+              <strong>Chat-Höhenberechnung:</strong> Standard <span className="font-mono">clamp(176px, 24vh, 240px)</span> — bei <span className="font-mono">1440×900</span> = <span className="font-mono">212 px</span> (ziehbar <span className="font-mono">176–320 px</span>), bei <span className="font-mono">1024×768</span> = <span className="font-mono">176 px</span>, bei <span className="font-mono">390×844</span> = <span className="font-mono">164 px</span> (aufklappbar <span className="font-mono">360 px</span>).
             </li>
           </ul>
         </div>
@@ -762,102 +529,15 @@ export function WireframesView({ onOpenInPrototype }: WireframesViewProps) {
           <div className="mt-2 space-y-2.5 text-xs leading-relaxed text-slate-600">
             <div>
               <strong className="text-red-800">Urteil zu festen Platzhaltern im Normalbetrieb: Ablehnen.</strong>{' '}
-              Dauerhaft sichtbare Leer-Kacheln (z. B. 2 freie Rasterfelder) verschenken im Engpass genau jene Pixel, die Camunda (680 px) für Tabelle + Detailbereich braucht, und erzeugen visuelles Rauschen.
+              Dauerhaft sichtbare Leer-Kacheln verschenken im Engpass genau jene Pixel, die Camunda (680 px) für Tabelle + Detailbereich braucht, und erzeugen visuelles Rauschen.
             </div>
             <div>
               <strong className="text-emerald-800">Urteil zu temporären Platzierungshilfen: Empfohlen.</strong>{' '}
-              Drop-Zonen erscheinen ausschließlich während des Ziehens aus dem Katalog (oder als Tastatur-Dialog über <span className="font-mono">Ziel…</span>). Sie prüfen live die Mindestmaße und zeigen bei Platzmangel sofort den konkreten Ausweichweg statt einer stummen Ablehnung.
+              Drop-Zonen erscheinen ausschließlich während des Ziehens aus dem Katalog (oder als Tastatur-Dialog über <span className="font-mono">Ziel…</span>). Sie prüfen live die Mindestmaße und zeigen bei Platzmangel direkt den Ausweichweg.
             </div>
           </div>
         </div>
       </section>
-
-      {/* Per-Variant Wireframe Triplets + Detailed Rules */}
-      <div className="space-y-8">
-        {VARIANT_SPECS.map((spec) => (
-          <section
-            key={spec.id}
-            className="rounded-lg border border-slate-200 bg-white overflow-hidden"
-            data-testid={`wireframe-section-${spec.id}`}
-          >
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 bg-slate-50 px-5 py-3.5">
-              <div>
-                <h3 className="text-base font-bold text-slate-900">{spec.title}</h3>
-                <p className="text-xs text-slate-600">{spec.subtitle}</p>
-              </div>
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => onOpenInPrototype(spec.id, '1440x900')}
-                  className="inline-flex items-center gap-1 rounded-md border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-800 hover:border-blue-600 hover:text-blue-700 whitespace-nowrap"
-                >
-                  <span>Live bei 1440×900</span>
-                  <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => onOpenInPrototype(spec.id, '1024x768')}
-                  className="inline-flex items-center gap-1 rounded-md bg-slate-900 px-3 py-1.5 text-xs font-medium text-white hover:bg-slate-800 whitespace-nowrap"
-                >
-                  <span>Engpass 1024×768 testen</span>
-                  <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-                </button>
-              </div>
-            </div>
-
-            {/* 3 Named Wireframes per Variant */}
-            <div className="grid gap-4 border-b border-slate-200 bg-[#FAFBFD] p-5 md:grid-cols-3">
-              <figure className="space-y-2">
-                <figcaption className="flex items-center justify-between text-xs font-semibold text-slate-800">
-                  <span>{spec.id}1 · Desktop vor „Logs“</span>
-                  <span className="font-mono text-[11px] font-normal text-slate-500">1440 × 900</span>
-                </figcaption>
-                <WireframeDiagram variant={spec.id} stage="desktop-before" />
-              </figure>
-
-              <figure className="space-y-2">
-                <figcaption className="flex items-center justify-between text-xs font-semibold text-slate-800">
-                  <span>{spec.id}2 · Desktop nach „Logs“</span>
-                  <span className="font-mono text-[11px] font-normal text-slate-500">1440 × 900</span>
-                </figcaption>
-                <WireframeDiagram variant={spec.id} stage="desktop-after" />
-              </figure>
-
-              <figure className="space-y-2">
-                <figcaption className="flex items-center justify-between text-xs font-semibold text-slate-800">
-                  <span>{spec.id}3 · Kleineres Fenster nach „Logs“</span>
-                  <span className="font-mono text-[11px] font-normal text-slate-500">1024 × 768</span>
-                </figcaption>
-                <WireframeDiagram variant={spec.id} stage="compact-after" />
-              </figure>
-            </div>
-
-            {/* Structured Rule Breakdown */}
-            <div className="grid gap-5 p-5 md:grid-cols-2 lg:grid-cols-5 text-xs">
-              <div>
-                <h4 className="font-semibold text-slate-900">Platzierungsregel</h4>
-                <p className="mt-1 leading-relaxed text-slate-600">{spec.placementRule}</p>
-              </div>
-              <div>
-                <h4 className="font-semibold text-slate-900">Öffnen &amp; Rückkehr</h4>
-                <p className="mt-1 leading-relaxed text-slate-600">{spec.openAndReturn}</p>
-              </div>
-              <div>
-                <h4 className="font-semibold text-slate-900">Fallback (Mindestmaß)</h4>
-                <p className="mt-1 leading-relaxed text-slate-600">{spec.fallbackRule}</p>
-              </div>
-              <div>
-                <h4 className="font-semibold text-slate-900">Schmale Fenster &amp; Mobil</h4>
-                <p className="mt-1 leading-relaxed text-slate-600">{spec.narrowBehavior}</p>
-              </div>
-              <div>
-                <h4 className="font-semibold text-slate-900">Tastaturbedienung</h4>
-                <p className="mt-1 leading-relaxed text-slate-600">{spec.keyboardControl}</p>
-              </div>
-            </div>
-          </section>
-        ))}
-      </div>
     </div>
   );
 }

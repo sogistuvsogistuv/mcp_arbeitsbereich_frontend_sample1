@@ -11,7 +11,7 @@ import {
 } from 'lucide-react';
 import {
   CAMUNDA_PROMPT_TEXT,
-  VARIANT_META,
+  VARIANT_A_META,
   VIEWPORT_SPECS,
   createInitialSession,
   createInitialSessions,
@@ -28,7 +28,6 @@ import {
 import type {
   AppId,
   CamundaAppState,
-  LayoutVariantId,
   LogsAppState,
   PlacementTarget,
   ViewportPresetId,
@@ -40,8 +39,6 @@ import { SidebarCatalog } from './SidebarCatalog';
 import { WorkspaceStage } from './WorkspaceStage';
 
 interface InteractivePrototypeViewProps {
-  variant: LayoutVariantId;
-  onSelectVariant: (v: LayoutVariantId) => void;
   viewportId: ViewportPresetId;
   onSelectViewport: (vp: ViewportPresetId) => void;
   resetSignal: number;
@@ -53,8 +50,6 @@ function nowTimeString(): string {
 }
 
 export function InteractivePrototypeView({
-  variant,
-  onSelectVariant,
   viewportId,
   onSelectViewport,
   resetSignal,
@@ -72,7 +67,6 @@ export function InteractivePrototypeView({
   const chatInputRef = useRef<HTMLInputElement | null>(null);
   const firstCatalogBtnRef = useRef<HTMLButtonElement | null>(null);
 
-  // Reset entire prototype when top-bar reset button is pressed
   useEffect(() => {
     if (resetSignal === 0) return;
     setSessions(createInitialSessions());
@@ -83,7 +77,6 @@ export function InteractivePrototypeView({
     setPlacementModalAppId(null);
   }, [resetSignal]);
 
-  // Reset chat height override when changing viewport preset so defaults stay faithful
   useEffect(() => {
     setChatHeightOverride(undefined);
     setMobileCatalogOpen(false);
@@ -97,18 +90,14 @@ export function InteractivePrototypeView({
   const metrics = useMemo(
     () =>
       computeLayoutMetrics({
-        variant,
         viewportId,
         sidebarCollapsed,
         chatHeightOverride,
         openApps: activeSession.openApps,
         activeAppId: activeSession.activeAppId,
         splitAppId: activeSession.splitAppId,
-        primaryAppId: activeSession.primaryAppId,
-        secondaryAppId: activeSession.secondaryAppId,
-        secondaryOpen: activeSession.secondaryOpen,
       }),
-    [variant, viewportId, sidebarCollapsed, chatHeightOverride, activeSession]
+    [viewportId, sidebarCollapsed, chatHeightOverride, activeSession]
   );
 
   const updateActiveSession = useCallback(
@@ -126,7 +115,6 @@ export function InteractivePrototypeView({
         openAppInSession({
           session: prev,
           appId,
-          variant,
           metrics,
           target,
         })
@@ -134,7 +122,7 @@ export function InteractivePrototypeView({
       setDraggingAppId(null);
       setPlacementModalAppId(null);
     },
-    [updateActiveSession, variant, metrics]
+    [updateActiveSession, metrics]
   );
 
   const handleSendMessage = useCallback(
@@ -150,22 +138,18 @@ export function InteractivePrototypeView({
           next = openAppInSession({
             session: prev,
             appId: 'camunda',
-            variant,
             metrics,
-            target: variant === 'C' ? 'primary' : undefined,
           });
         } else if (intent === 'open_logs') {
           next = openAppInSession({
             session: prev,
             appId: 'logs',
-            variant,
             metrics,
           });
         } else if (intent === 'open_inspector') {
           next = openAppInSession({
             session: prev,
             appId: 'inspector',
-            variant,
             metrics,
           });
         }
@@ -175,7 +159,6 @@ export function InteractivePrototypeView({
           intent,
           sessionBefore: prev,
           sessionAfter: next,
-          variant,
           metrics,
         });
 
@@ -195,7 +178,7 @@ export function InteractivePrototypeView({
         };
       });
     },
-    [updateActiveSession, variant, metrics]
+    [updateActiveSession, metrics]
   );
 
   const handleSelectCamundaInstance = useCallback(
@@ -207,30 +190,13 @@ export function InteractivePrototypeView({
 
   const handleFocusApp = useCallback(
     (appId: AppId) => {
-      updateActiveSession((prev) => {
-        if (variant === 'C') {
-          if (appId === prev.primaryAppId) {
-            return {
-              ...prev,
-              activeAppId: appId,
-              secondaryOpen: metrics.secondaryMode === 'docked' ? prev.secondaryOpen : false,
-            };
-          }
-          return {
-            ...prev,
-            activeAppId: appId,
-            secondaryAppId: appId,
-            secondaryOpen: true,
-          };
-        }
-        return {
-          ...prev,
-          activeAppId: appId,
-          splitAppId: prev.splitAppId === appId ? null : prev.splitAppId,
-        };
-      });
+      updateActiveSession((prev) => ({
+        ...prev,
+        activeAppId: appId,
+        splitAppId: prev.splitAppId === appId ? null : prev.splitAppId,
+      }));
     },
-    [updateActiveSession, variant, metrics.secondaryMode]
+    [updateActiveSession]
   );
 
   const handleCloseApp = useCallback(
@@ -240,7 +206,7 @@ export function InteractivePrototypeView({
     [updateActiveSession]
   );
 
-  const handleToggleSplitA = useCallback(() => {
+  const handleToggleSplit = useCallback(() => {
     if (!metrics.canSplitSideBySide) return;
     updateActiveSession((prev) => {
       if (prev.splitAppId) {
@@ -251,7 +217,7 @@ export function InteractivePrototypeView({
     });
   }, [metrics.canSplitSideBySide, updateActiveSession]);
 
-  const handleSwapSplitA = useCallback(() => {
+  const handleSwapSplit = useCallback(() => {
     updateActiveSession((prev) => {
       if (!prev.splitAppId || !prev.activeAppId) return prev;
       return {
@@ -262,42 +228,7 @@ export function InteractivePrototypeView({
     });
   }, [updateActiveSession]);
 
-  const handleToggleGridCompactB = useCallback(() => {
-    if (!metrics.canGridPlaceBeside) return;
-    updateActiveSession((prev) => ({
-      ...prev,
-      gridCompactSpan: !prev.gridCompactSpan,
-    }));
-  }, [metrics.canGridPlaceBeside, updateActiveSession]);
-
-  const handleToggleSecondaryC = useCallback(() => {
-    updateActiveSession((prev) => ({
-      ...prev,
-      secondaryOpen: !prev.secondaryOpen,
-    }));
-  }, [updateActiveSession]);
-
-  const handleSwapLayersC = useCallback(() => {
-    updateActiveSession((prev) => {
-      if (!prev.primaryAppId || !prev.secondaryAppId) return prev;
-      return {
-        ...prev,
-        primaryAppId: prev.secondaryAppId,
-        secondaryAppId: prev.primaryAppId,
-        activeAppId: prev.secondaryAppId,
-      };
-    });
-  }, [updateActiveSession]);
-
-  const handleFocusPrimaryC = useCallback(() => {
-    updateActiveSession((prev) => ({
-      ...prev,
-      activeAppId: prev.primaryAppId,
-      secondaryOpen: metrics.secondaryMode === 'docked' ? prev.secondaryOpen : false,
-    }));
-  }, [updateActiveSession, metrics.secondaryMode]);
-
-  // Global keyboard shortcuts matching documented keyboard architecture
+  // Global keyboard shortcuts for Variante A
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.altKey && e.key.toLowerCase() === 'c') {
@@ -311,12 +242,9 @@ export function InteractivePrototypeView({
           setSidebarCollapsed(false);
           window.setTimeout(() => firstCatalogBtnRef.current?.focus(), 0);
         }
-      } else if (e.altKey && e.key.toLowerCase() === 's' && variant === 'A') {
+      } else if (e.altKey && e.key.toLowerCase() === 's') {
         e.preventDefault();
-        handleToggleSplitA();
-      } else if (e.altKey && e.key.toLowerCase() === 'x' && variant === 'C') {
-        e.preventDefault();
-        handleSwapLayersC();
+        handleToggleSplit();
       } else if (e.altKey && ['1', '2', '3'].includes(e.key)) {
         const idx = Number(e.key) - 1;
         const targetApp = activeSession.openApps[idx];
@@ -324,26 +252,13 @@ export function InteractivePrototypeView({
           e.preventDefault();
           handleFocusApp(targetApp);
         }
-      } else if (e.key === 'Escape' && variant === 'C' && activeSession.secondaryOpen && metrics.secondaryMode !== 'docked') {
-        e.preventDefault();
-        handleFocusPrimaryC();
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [
-    activeSession.openApps,
-    activeSession.secondaryOpen,
-    handleFocusApp,
-    handleFocusPrimaryC,
-    handleSwapLayersC,
-    handleToggleSplitA,
-    metrics.secondaryMode,
-    metrics.viewport.isMobile,
-    variant,
-  ]);
+  }, [activeSession.openApps, handleFocusApp, handleToggleSplit, metrics.viewport.isMobile]);
 
-  // Guided 4-step comparison scenario jumpers
+  // Guided 4-step scenario jumpers
   const runScenarioStep = (step: 1 | 2 | 3 | 4) => {
     if (step === 1) {
       onSelectViewport('1440x900');
@@ -359,24 +274,18 @@ export function InteractivePrototypeView({
     setSidebarCollapsed(false);
 
     const stepMetrics = computeLayoutMetrics({
-      variant,
       viewportId: targetViewport,
       sidebarCollapsed: false,
       openApps: step >= 3 ? ['camunda', 'logs'] : ['camunda'],
       activeAppId: step >= 3 ? 'logs' : 'camunda',
       splitAppId: null,
-      primaryAppId: 'camunda',
-      secondaryAppId: step >= 3 ? 'logs' : null,
-      secondaryOpen: step >= 3,
     });
 
     updateActiveSession((prev) => {
       let base = createInitialSession(prev.id, prev.name, prev.templateName);
-      // Step 2: Camunda prompt + select DEMO-001
       base = openAppInSession({
         session: base,
         appId: 'camunda',
-        variant,
         metrics: stepMetrics,
         target: 'primary',
       });
@@ -405,8 +314,8 @@ export function InteractivePrototypeView({
         base = openAppInSession({
           session: base,
           appId: 'logs',
-          variant,
           metrics: stepMetrics,
+          target: step === 3 ? 'split-right' : 'tab',
         });
         base = {
           ...base,
@@ -417,10 +326,10 @@ export function InteractivePrototypeView({
               role: 'assistant',
               text:
                 step === 4
-                  ? `Engpass bei 1024 × 768 px: „Logs“ wurde über den ${variant === 'A' ? 'Tab-Fallback' : variant === 'B' ? '1-Spalten-Überlauf-Fallback' : 'Overlay-Drawer-Fallback'} geöffnet. Chat und Kontext DEMO-001 bleiben sichtbar.`
-                  : `„Logs“ wurde zusätzlich geöffnet (${VARIANT_META[variant].shortName}). Kontext DEMO-001 bleibt aktiv und die Rückkehr zu Camunda ist direkt erreichbar.`,
+                  ? 'Engpass bei 1024 × 768 px: Split ist gesperrt (−248 px), „Logs“ öffnet als aktiver Tab in voller Breite. Chat und Kontext DEMO-001 bleiben sichtbar.'
+                  : '„Logs“ wurde per 2er-Split rechts neben Camunda geöffnet. Rückkehr auf 100 % Camunda über Tab „1 Camunda“ oder Alt+S.',
               timestamp: '12:04',
-              actionNote: 'Logs geöffnet',
+              actionNote: step === 4 ? 'Logs als Tab (Fallback)' : 'Logs im 2er-Split geöffnet',
             },
           ],
         };
@@ -429,7 +338,6 @@ export function InteractivePrototypeView({
     });
   };
 
-  // Derive current scenario step highlight
   const currentStep =
     activeSession.openApps.length === 0
       ? 1
@@ -439,7 +347,6 @@ export function InteractivePrototypeView({
           ? 3
           : 2;
 
-  // Determine preview frame sizing so 1440x900 fits completely above the 900px desktop fold, while 1024x768 & 390x844 visibly demonstrate exact width constraints
   const frameStyle =
     viewportId === '1440x900'
       ? { width: '100%', maxWidth: '1408px', height: '656px' }
@@ -449,7 +356,6 @@ export function InteractivePrototypeView({
 
   const placementOptions = placementModalAppId
     ? getPlacementOptions({
-        variant,
         appId: placementModalAppId,
         session: activeSession,
         metrics,
@@ -458,48 +364,34 @@ export function InteractivePrototypeView({
 
   return (
     <div className="flex flex-col">
-      {/* Workbench Control Strip (single row at 1440px) */}
+      {/* Workbench Control Strip (Variant A focused, single crisp row) */}
       <div className="border-b border-slate-200 bg-white px-4 py-2 lg:px-6">
-        <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-2">
-          {/* Variant Segmented Switch */}
-          <div className="flex items-center gap-0.5 rounded-md bg-slate-100 p-0.5" role="group" aria-label="Layoutvariante wählen">
-            {(
-              [
-                { id: 'A', label: 'Variante A · Tabs' },
-                { id: 'B', label: 'Variante B · Raster' },
-                { id: 'C', label: 'Variante C · Ebene' },
-              ] as const
-            ).map((item) => {
-              const active = variant === item.id;
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => onSelectVariant(item.id)}
-                  aria-pressed={active}
-                  className={`rounded px-2.5 py-1 text-xs font-medium whitespace-nowrap shrink-0 transition-colors ${
-                    active
-                      ? 'bg-white text-slate-900 shadow-xs'
-                      : 'text-slate-600 hover:text-slate-900'
-                  }`}
-                >
-                  {item.label}
-                </button>
-              );
-            })}
+        <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-3">
+          {/* Active Layout Identity */}
+          <div className="flex items-center gap-2 text-xs">
+            <span className="font-semibold text-slate-900">{VARIANT_A_META.name}</span>
+            <span className="text-slate-300 hidden sm:inline" aria-hidden="true">·</span>
+            <span
+              className={`font-medium ${
+                metrics.fallbackActive ? 'text-amber-800' : 'text-emerald-800'
+              }`}
+              data-testid="live-fallback-status"
+            >
+              {metrics.fallbackHeadline}
+            </span>
           </div>
 
           {/* Scenario Quick Stepper */}
-          <div className="flex items-center gap-1" role="group" aria-label="Vergleichsszenario Schritte">
-            <span className="mr-0.5 text-[11px] font-medium text-slate-500 hidden 2xl:inline">
+          <div className="flex items-center gap-1" role="group" aria-label="Szenario Schritte">
+            <span className="mr-1 text-[11px] font-medium text-slate-500 hidden xl:inline">
               Szenario:
             </span>
             {(
               [
                 { step: 1, label: '1. Start' },
                 { step: 2, label: '2. Camunda + DEMO-001' },
-                { step: 3, label: '3. + Logs' },
-                { step: 4, label: '4. 1024×768' },
+                { step: 3, label: '3. + Logs (Split)' },
+                { step: 4, label: '4. 1024×768 Fallback' },
               ] as const
             ).map((item) => (
               <button
@@ -549,23 +441,12 @@ export function InteractivePrototypeView({
         </div>
       </div>
 
-      {/* Diagnostic Rule & Metric Strip (shows live mathematical bottleneck verdict) */}
-      <div className="border-b border-slate-200 bg-slate-50 px-4 py-2 lg:px-6">
+      {/* Diagnostic Metric Strip */}
+      <div className="border-b border-slate-200 bg-slate-50 px-4 py-1.5 lg:px-6">
         <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-2 text-xs">
-          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 min-w-0">
-            <span className="font-semibold text-slate-900">{VARIANT_META[variant].name}</span>
-            <span className="text-slate-300" aria-hidden="true">·</span>
-            <span
-              className={`font-medium ${
-                metrics.fallbackActive ? 'text-amber-800' : 'text-emerald-800'
-              }`}
-              data-testid="live-fallback-status"
-            >
-              {metrics.fallbackHeadline}
-            </span>
-          </div>
+          <span className="text-slate-600">{metrics.fallbackExplanation}</span>
 
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-slate-600 font-mono tabular-nums">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-slate-600 font-mono tabular-nums shrink-0">
             <span>Bühne: {metrics.stageWidth} × {metrics.stageHeight} px</span>
             <span aria-hidden="true">·</span>
             <span>Chat-Dock: {metrics.chatHeight} px</span>
@@ -583,13 +464,12 @@ export function InteractivePrototypeView({
         </div>
 
         {showShortcuts && (
-          <div className="mx-auto mt-2 flex max-w-[1440px] flex-wrap gap-x-5 gap-y-1 border-t border-slate-200 pt-2 text-[11px] text-slate-600">
+          <div className="mx-auto mt-1.5 flex max-w-[1440px] flex-wrap gap-x-5 gap-y-1 border-t border-slate-200 pt-1.5 text-[11px] text-slate-600">
             <span><strong className="font-mono text-slate-900">Alt+A</strong> App-Katalog fokussieren</span>
             <span><strong className="font-mono text-slate-900">Alt+C</strong> Chat-Eingabe fokussieren</span>
-            <span><strong className="font-mono text-slate-900">Alt+1 / 2 / 3</strong> Zwischen geöffneten Apps wechseln</span>
-            <span><strong className="font-mono text-slate-900">Alt+S</strong> Split umschalten (Variante A)</span>
-            <span><strong className="font-mono text-slate-900">Alt+X</strong> Ebenen tauschen (Variante C)</span>
-            <span><strong className="font-mono text-slate-900">Esc</strong> Overlay-Drawer schließen / zurück zu Camunda</span>
+            <span><strong className="font-mono text-slate-900">Alt+1 / 2 / 3</strong> Zwischen geöffneten Tabs wechseln</span>
+            <span><strong className="font-mono text-slate-900">Alt+S</strong> 2er-Split umschalten</span>
+            <span><strong className="font-mono text-slate-900">Esc</strong> Platzierungsdialog schließen</span>
           </div>
         )}
       </div>
@@ -606,7 +486,7 @@ export function InteractivePrototypeView({
             style={frameStyle}
             data-testid="viewport-frame"
             data-viewport={viewportId}
-            data-variant={variant}
+            data-variant="A"
             className="relative flex flex-col overflow-hidden rounded-lg border border-slate-300 bg-white shadow-md transition-[max-width] duration-200"
           >
             {/* Workspace Top Session Bar */}
@@ -717,22 +597,17 @@ export function InteractivePrototypeView({
                 firstCatalogBtnRef={firstCatalogBtnRef}
               />
 
-              {/* Main Right Column: App Stage (flex-1 min-h-0) + Fixed Bottom ChatDock */}
+              {/* Main Right Column: App Stage + Fixed Bottom ChatDock */}
               <div className="relative flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
                 <WorkspaceStage
-                  variant={variant}
                   session={activeSession}
                   metrics={metrics}
                   draggingAppId={draggingAppId}
                   onDropApp={handleOpenApp}
                   onFocusApp={handleFocusApp}
                   onCloseApp={handleCloseApp}
-                  onToggleSplitA={handleToggleSplitA}
-                  onSwapSplitA={handleSwapSplitA}
-                  onToggleGridCompactB={handleToggleGridCompactB}
-                  onToggleSecondaryC={handleToggleSecondaryC}
-                  onSwapLayersC={handleSwapLayersC}
-                  onFocusPrimaryC={handleFocusPrimaryC}
+                  onToggleSplit={handleToggleSplit}
+                  onSwapSplit={handleSwapSplit}
                   onUpdateCamunda={(patch: Partial<CamundaAppState>) =>
                     updateActiveSession((prev) => ({
                       ...prev,
@@ -765,7 +640,7 @@ export function InteractivePrototypeView({
                       chatContext: prev.chatContext.filter((c) => c.id !== contextId),
                     }))
                   }
-                  onFocusContextApp={(appId) => handleOpenApp(appId, variant === 'C' ? 'primary' : undefined)}
+                  onFocusContextApp={(appId) => handleOpenApp(appId)}
                   inputRef={chatInputRef}
                 />
               </div>
@@ -775,7 +650,7 @@ export function InteractivePrototypeView({
             <PlacementModal
               appId={placementModalAppId}
               options={placementOptions}
-              variantLabel={VARIANT_META[variant].shortName}
+              variantLabel={VARIANT_A_META.shortName}
               onSelect={(appId, target) => handleOpenApp(appId, target)}
               onClose={() => setPlacementModalAppId(null)}
             />
@@ -788,7 +663,7 @@ export function InteractivePrototypeView({
                 Verhalten bei 390 × 844 CSS-Pixeln
               </h3>
               <p className="text-xs leading-relaxed text-slate-600">
-                Auf schmalen Mobilbildschirmen werden alle drei Varianten deterministisch auf einspaltige Bedienung zurückgeführt, ohne den Chat zu verdrängen:
+                Auf schmalen Mobilbildschirmen wechselt Variante A deterministisch in die einspaltige Tab-Bedienung, ohne den Chat zu verdrängen:
               </p>
               <ul className="space-y-2 text-xs text-slate-700 leading-relaxed list-disc pl-4">
                 <li>
@@ -798,24 +673,25 @@ export function InteractivePrototypeView({
                   <strong>Große App (Camunda):</strong> Schaltet intern auf Liste/Detail-Umschaltung mit Zurück-Navigation, statt Tabelle und Detailbereich zu quetschen.
                 </li>
                 <li>
-                  <strong>App-Wechsel:</strong> Variante A nutzt kompakte Tabs, Variante B stapelt im Scroll-Deck mit Sprungleiste, Variante C öffnet „Logs“ als vollbreites Sekundär-Sheet oberhalb des Chats.
+                  <strong>App-Wechsel:</strong> Kompakte Tab-Leiste oben ohne Split; Filter und Auswahl (<span className="font-mono text-slate-900">DEMO-001</span>) bleiben beim Wechsel erhalten.
                 </li>
                 <li>
-                  <strong>Chat am unteren Rand:</strong> Bleibt mit <span className="font-mono text-slate-900">164 px</span> Höhe (Kontextzeile + letzte Nachricht + Eingabe) fixiert und lässt sich per „Verlauf“ auf <span className="font-mono text-slate-900">360 px</span> aufklappen.
+                  <strong>Chat am unteren Rand:</strong> Bleibt mit <span className="font-mono text-slate-900">164 px</span> Höhe (Kontextzeile + Verlauf-Ausschnitt + Eingabe) fixiert und lässt sich per „Verlauf“ auf <span className="font-mono text-slate-900">360 px</span> aufklappen.
                 </li>
               </ul>
             </aside>
           )}
         </div>
 
-        {/* Bottom Architectural Explanation Strip under Frame */}
-        <div className="mx-auto mt-4 max-w-[1408px] rounded-lg border border-slate-200 bg-white px-4 py-3 text-xs text-slate-700 flex flex-wrap items-center justify-between gap-3">
-          <div className="max-w-4xl leading-relaxed">
-            <strong className="text-slate-900">Aktive Platzierungs- und Fallback-Regel:</strong>{' '}
-            {metrics.fallbackExplanation}
+        {/* Bottom Specification Reference Strip */}
+        <div className="mx-auto mt-4 max-w-[1408px] rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-xs text-slate-600 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <strong className="text-slate-900">Git-Spezifikation:</strong>{' '}
+            <span className="font-mono text-slate-800">{VARIANT_A_META.specFilePath}</span>{' '}
+            (Wireframes, Layoutregeln, Variantenbeschreibung &amp; Vue-3-Umsetzungs-Blaupause)
           </div>
           <div className="font-mono text-[11px] text-slate-500 whitespace-nowrap">
-            State-Erhalt: &lt;KeepAlive&gt; + Session-Store
+            State-Erhalt: &lt;KeepAlive&gt; + Pinia Session-Store
           </div>
         </div>
       </div>
